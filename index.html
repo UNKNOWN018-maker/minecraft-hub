@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="manifest" href="manifest.json">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Community Hub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: #f2f2f7; padding-bottom: 20px; }
+        .header { padding: 20px; background: #fff; border-bottom: 1px solid #ddd; position: sticky; top: 0; z-index: 100; }
+        .tabs { display: flex; gap: 10px; padding: 15px; overflow-x: auto; }
+        .tab { padding: 8px 16px; background: #e0e0e0; border-radius: 20px; cursor: pointer; font-weight: bold; white-space: nowrap; }
+        .tab.active { background: #007aff; color: #fff; }
+        .container { padding: 15px; }
+        .card { background: #fff; border-radius: 15px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .card img { width: 100%; border-radius: 10px; margin-top: 10px; }
+        .add-btn { position: fixed; bottom: 30px; right: 30px; background: #007aff; color: #fff; width: 60px; height: 60px; border-radius: 50%; font-size: 30px; border: none; }
+        #modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: #fff; padding: 20px; border-radius: 15px; width: 90%; max-width: 400px; }
+        input, select { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Community</h1>
+        <div class="tabs">
+            <div class="tab active" onclick="showCategory('mods', this)">MODS</div>
+            <div class="tab" onclick="showCategory('maps', this)">MAPS</div>
+            <div class="tab" onclick="showCategory('seeds', this)">SEEDS</div>
+            <div class="tab" onclick="showCategory('loadouts', this)">LOADOUTS</div>
+        </div>
+    </div>
+
+    <div class="container" id="content"></div>
+
+    <button class="add-btn" onclick="openModal()">+</button>
+
+    <div id="modal">
+        <div class="modal-content">
+            <h2>Add Post</h2>
+            <select id="catSelect" onchange="toggleFields()">
+                <option value="mods">Mod</option>
+                <option value="maps">Map</option>
+                <option value="seeds">Seed</option>
+                <option value="loadouts">Loadout</option>
+            </select>
+            <input type="text" id="title" placeholder="Title/Name">
+            <input type="text" id="linkInput" placeholder="Enter Link" style="display:block;">
+            <input type="text" id="seedInput" placeholder="Enter Seed Number" style="display:none;">
+            <label>Upload Photo:</label>
+            <input type="file" id="imgInput" accept="image/*">
+            <button onclick="addPost()" style="width:100%; padding:10px; background:#007aff; color:white; border:none; border-radius:8px;">Upload</button>
+            <button onclick="closeModal()" style="width:100%; padding:10px; margin-top:10px; background:#ddd; border:none; border-radius:8px;">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let posts = { mods: [], maps: [], seeds: [], loadouts: [] };
+        function openModal() { document.getElementById('modal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        function toggleFields() {
+            const cat = document.getElementById('catSelect').value;
+            document.getElementById('linkInput').style.display = (cat === 'mods' || cat === 'maps') ? 'block' : 'none';
+            document.getElementById('seedInput').style.display = (cat === 'seeds') ? 'block' : 'none';
+        }
+
+        function addPost() {
+            const cat = document.getElementById('catSelect').value;
+            const title = document.getElementById('title').value;
+            const link = document.getElementById('linkInput').value;
+            const seed = document.getElementById('seedInput').value;
+            const file = document.getElementById('imgInput').files[0];
+            
+            if(title && file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    posts[cat].push({ title, link, seed, img: e.target.result });
+                    closeModal();
+                    showCategory(cat, document.querySelector('.tab.active'));
+                };
+                reader.readAsDataURL(file);
+            } else { alert("Please fill Title and upload Photo!"); }
+        }
+
+        function showCategory(cat, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            let html = "";
+            posts[cat].forEach(i => {
+                html += `<div class="card"><h3>${i.title}</h3>
+                    ${i.link ? `<p style="color:blue;">Link: ${i.link}</p>` : ""}
+                    ${i.seed ? `<p>Seed: ${i.seed}</p>` : ""}
+                    <img src="${i.img}"></div>`;
+            });
+            document.getElementById('content').innerHTML = html || "<p>No posts yet.</p>";
+        }
+        showCategory('mods', document.querySelector('.tab'));
+    </script>
+</body>
+</html>
